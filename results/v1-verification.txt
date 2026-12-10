@@ -1,0 +1,8 @@
+Validation after timing:
+- Five SHA-256 input checksums matched v0.2/v0.25.
+- 30 baseline runs + 5 algorithm runs + 4 extra trials = 39 completed runs.
+- Failed + passed = input size and logical live record counts are 2N (copy) and N (move/algorithm).
+- All 30 baseline and 5 algorithm outputs, and four repeat outputs, match the vector-copy reference.
+- Vector-copy reference matches v0.25 vector output for all five sizes.
+- All automated tests passed; the interactive strategy menu was exercised.
+- GNU Make build tested on Linux. CMake configuration supplied, CMake executable not installed in benchmark environment.
