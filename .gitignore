@@ -2,3 +2,4 @@
 /student_grades
 *.exe
 *.o
+/student_grades_tests
