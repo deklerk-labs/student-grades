@@ -3,3 +3,5 @@
 *.exe
 *.o
 /student_grades_tests
+/data/
+/benchmark-output/

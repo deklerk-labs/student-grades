@@ -1,5 +1,5 @@
-#define STUDENT_GRADES_TEST
-#include "../main.cpp"
+#include "../Benchmark.h"
+#include <sstream>
 #include <cassert>
 #include <cmath>
 
@@ -47,5 +47,14 @@ int main() {
     try { readStudents("does-not-exist.txt"); }
     catch (const std::runtime_error&) { missing = true; }
     assert(missing);
+    std::vector<Person> boundary{
+        Person("Passed", "Boundary", {5}, 5),
+        Person("Failed", "Low", {4}, 5),
+        Person("Passed", "High", {10}, 9)
+    };
+    sortStudents(boundary);
+    auto groups = splitStudents(boundary);
+    assert(boundary.empty() && groups.first.size() == 1 && groups.second.size() == 2);
+    assert(groups.second.front().finalGrade() == 5.0);
     std::cout << "All tests passed.\n";
 }
