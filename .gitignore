@@ -1,0 +1,4 @@
+/build/
+/student_grades
+*.exe
+*.o
