@@ -2,6 +2,7 @@
 #include <iomanip>
 #include <iostream>
 #include <numeric>
+#include <random>
 #include <stdexcept>
 #include <string>
 #include <vector>
@@ -60,19 +61,32 @@ public:
 
     void calculate(GradeMethod method) { final_ = grade(method); }
 
+    void randomize(std::mt19937& generator) {
+        std::uniform_int_distribution<int> gradeDistribution(1, 10);
+        std::uniform_int_distribution<int> countDistribution(1, 10);
+        homework_.clear();
+        const int count = countDistribution(generator);
+        for (int i = 0; i < count; ++i)
+            homework_.push_back(gradeDistribution(generator));
+        exam_ = gradeDistribution(generator);
+        calculate(GradeMethod::Average);
+    }
+
+    bool readName(std::istream& in) { return bool(in >> name_ >> surname_); }
+
     friend std::istream& operator>>(std::istream& in, Person& person) {
         Person temp;
         if (!(in >> temp.name_ >> temp.surname_)) return in;
-        std::cout << "Enter 5 homework grades and exam grade (1-10): ";
-        for (int i = 0; i < 5; ++i) {
-            int value;
-            if (!(in >> value) || value < 1 || value > 10) {
+        int value;
+        while (in >> value && value != 0) {
+            if (value < 1 || value > 10) {
                 in.setstate(std::ios::failbit);
                 return in;
             }
             temp.homework_.push_back(value);
         }
-        if (!(in >> temp.exam_) || temp.exam_ < 1 || temp.exam_ > 10) {
+        if (temp.homework_.empty() || !(in >> temp.exam_) ||
+            temp.exam_ < 1 || temp.exam_ > 10) {
             in.setstate(std::ios::failbit);
             return in;
         }
@@ -90,24 +104,48 @@ public:
 };
 
 int main() {
-    int count;
+    int mode, methodChoice, count;
+    std::cout << "1 - Manual entry, 2 - Random grades: ";
+    if (!(std::cin >> mode) || (mode != 1 && mode != 2)) {
+        std::cerr << "Invalid input mode.\n";
+        return 1;
+    }
+    std::cout << "1 - Average, 2 - Median: ";
+    if (!(std::cin >> methodChoice) || (methodChoice != 1 && methodChoice != 2)) {
+        std::cerr << "Invalid calculation method.\n";
+        return 1;
+    }
+    const auto method = methodChoice == 1 ? GradeMethod::Average : GradeMethod::Median;
     std::cout << "Number of students: ";
     if (!(std::cin >> count) || count <= 0) {
         std::cerr << "Enter a positive number of students.\n";
         return 1;
     }
+    std::mt19937 generator(std::random_device{}());
     std::vector<Person> students;
     for (int i = 0; i < count; ++i) {
         Person student;
         std::cout << "Student " << i + 1 << " (name surname): ";
-        if (!(std::cin >> student)) {
-            std::cerr << "Invalid student data.\n";
-            return 1;
+        if (mode == 1) {
+            std::cout << "Enter name, surname, any number of homework grades, "
+                         "0 to finish homework, then the exam grade: ";
+            if (!(std::cin >> student)) {
+                std::cerr << "Invalid student data.\n";
+                return 1;
+            }
+        } else {
+            if (!student.readName(std::cin)) {
+                std::cerr << "Invalid student name.\n";
+                return 1;
+            }
+            student.randomize(generator);
         }
+        student.calculate(method);
         students.push_back(student);
     }
     std::cout << std::left << std::setw(18) << "Name"
               << std::setw(18) << "Surname" << std::right << std::setw(18)
-              << "Final_Point(Aver.)" << '\n' << std::string(54, '-') << '\n';
+              << (methodChoice == 1 ? "Final_Point(Aver.)" : "Final_Point(Med.)")
+              << '\n' << std::string(54, '-') << '\n';
     for (const auto& student : students) std::cout << student << '\n';
 }
