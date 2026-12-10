@@ -5,3 +5,16 @@
 /student_grades_tests
 /data/
 /benchmark-output/
+/cmake-build-*/
+/CMakeFiles/
+/CMakeCache.txt
+/cmake_install.cmake
+/CTestTestfile.cmake
+/Testing/
+/.vscode/
+/.idea/
+*.user
+*.sln
+*.vcxproj*
+/Debug/
+/Release/

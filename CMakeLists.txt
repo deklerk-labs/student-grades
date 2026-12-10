@@ -1,0 +1,35 @@
+cmake_minimum_required(VERSION 3.16)
+project(StudentGrades VERSION 1.0 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+add_library(student_grades_core Person.cpp StudentIO.cpp Benchmark.cpp)
+target_include_directories(student_grades_core PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
+
+if(MSVC)
+    target_compile_options(student_grades_core PRIVATE /W4)
+else()
+    target_compile_options(student_grades_core PRIVATE -Wall -Wextra -Wpedantic)
+endif()
+if(WIN32)
+    target_link_libraries(student_grades_core PUBLIC psapi)
+endif()
+
+add_executable(student_grades main.cpp)
+target_link_libraries(student_grades PRIVATE student_grades_core)
+
+include(CTest)
+if(BUILD_TESTING)
+    add_executable(student_grades_tests tests/test.cpp)
+    target_link_libraries(student_grades_tests PRIVATE student_grades_core)
+    # Keep assert-based tests active even in a Release build.
+    if(MSVC)
+        target_compile_options(student_grades_tests PRIVATE /UNDEBUG)
+    else()
+        target_compile_options(student_grades_tests PRIVATE -UNDEBUG)
+    endif()
+    add_test(NAME student_grades_tests COMMAND student_grades_tests)
+    set_tests_properties(student_grades_tests PROPERTIES WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}")
+endif()

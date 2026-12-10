@@ -11,16 +11,12 @@ int main(int argc, char* argv[]) {
             return 0;
         }
         if (argc >= 2 && std::string(argv[1]) == "bench") {
-            if (argc != 5 && argc != 6)
-                throw std::invalid_argument("Usage: student_grades bench <vector|list|deque> <input> <output-directory> [avg|median]");
+            if (argc != 6 && argc != 7)
+                throw std::invalid_argument("Usage: student_grades bench <vector|list|deque> <1|2|3> <input> <output-directory> [avg|median]");
             const std::string container = argv[2];
-            const auto method = argc == 6 ? parseMethod(argv[5]) : GradeMethod::Average;
-            Timings result;
-            if (container == "vector") result = benchmark<std::vector<Person>>(argv[3], argv[4], method);
-            else if (container == "list") result = benchmark<std::list<Person>>(argv[3], argv[4], method);
-            else if (container == "deque") result = benchmark<std::deque<Person>>(argv[3], argv[4], method);
-            else throw std::invalid_argument("Container must be vector, list or deque.");
-            result.printCsv(container, std::cout);
+            const auto strategy = parseStrategy(argv[3]);
+            const auto method = argc == 7 ? parseMethod(argv[6]) : GradeMethod::Average;
+            runBenchmark(container, argv[4], argv[5], method, strategy).printCsv(container, strategy, std::cout);
             return 0;
         }
         if (argc > 2) throw std::invalid_argument("Usage: student_grades [file]");
@@ -31,10 +27,45 @@ int main(int argc, char* argv[]) {
             return 0;
         }
         int mode, methodChoice, count;
-        std::cout << "1 - Manual entry, 2 - Random grades, 3 - Read Students.txt: ";
-        if (!(std::cin >> mode) || (mode < 1 || mode > 3)) {
+        std::cout << "1 - Manual entry, 2 - Random grades, 3 - Read Students.txt, "
+                     "4 - Benchmark strategies, 5 - Generate datasets: ";
+        if (!(std::cin >> mode) || (mode < 1 || mode > 5)) {
             std::cerr << "Invalid input mode.\n";
             return 1;
+        }
+        if (mode == 4) {
+            int containerChoice, strategyChoice, gradeChoice;
+            std::string input, output;
+            std::cout << "Container (1 - vector, 2 - list, 3 - deque): ";
+            if (!(std::cin >> containerChoice) || containerChoice < 1 || containerChoice > 3)
+                throw std::invalid_argument("Invalid container choice.");
+            const std::string container = containerChoice == 1 ? "vector" : containerChoice == 2 ? "list" : "deque";
+            std::cout << "Strategy (1 - copy to two new containers, 2 - move failed only, "
+                         "3 - STL algorithm variant of strategy 2): ";
+            if (!(std::cin >> strategyChoice)) throw std::invalid_argument("Invalid strategy.");
+            auto strategy = parseStrategy(std::to_string(strategyChoice));
+            std::cout << "Grade (1 - average, 2 - median): ";
+            if (!(std::cin >> gradeChoice) || (gradeChoice != 1 && gradeChoice != 2))
+                throw std::invalid_argument("Invalid grade choice.");
+            std::cout << "Input filename: ";
+            if (!std::getline(std::cin >> std::ws, input) || input.empty())
+                throw std::invalid_argument("Input filename is required.");
+            std::cout << "Output directory: ";
+            if (!std::getline(std::cin >> std::ws, output) || output.empty())
+                throw std::invalid_argument("Output directory is required.");
+            auto method = gradeChoice == 1 ? GradeMethod::Average : GradeMethod::Median;
+            auto result = runBenchmark(container, input, output, method, strategy);
+            Timings::printHeader(std::cout);
+            result.printCsv(container, strategy, std::cout);
+            return 0;
+        }
+        if (mode == 5) {
+            std::string output;
+            std::cout << "Dataset directory: ";
+            if (!std::getline(std::cin >> std::ws, output) || output.empty())
+                throw std::invalid_argument("Dataset directory required.");
+            generateDatasets(output);
+            return 0;
         }
         if (mode == 3) {
             auto students = readStudents("Students.txt");
