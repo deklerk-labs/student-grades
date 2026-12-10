@@ -1,9 +1,22 @@
 #include "../Benchmark.h"
 #include <sstream>
+#include <deque>
+#include <list>
 #include <cassert>
 #include <cmath>
 
 bool near(double a, double b) { return std::abs(a - b) < 1e-9; }
+
+template<typename Container>
+void testContainer() {
+    auto students = readStudents<Container>("Students.txt");
+    sortStudents(students);
+    assert(students.front().name() == "Name1");
+    auto groups = splitStudents(students);
+    assert(students.empty() && groups.first.size() == 1 && groups.second.size() == 4);
+    assert(groups.first.front().name() == "Name4");
+    assert(groups.second.front().name() == "Name1");
+}
 
 int main() {
     Person a("Name1", "Surname1", {8, 9, 10, 6, 10}, 9);
@@ -56,5 +69,8 @@ int main() {
     auto groups = splitStudents(boundary);
     assert(boundary.empty() && groups.first.size() == 1 && groups.second.size() == 2);
     assert(groups.second.front().finalGrade() == 5.0);
+    testContainer<std::vector<Person>>();
+    testContainer<std::list<Person>>();
+    testContainer<std::deque<Person>>();
     std::cout << "All tests passed.\n";
 }

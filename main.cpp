@@ -1,5 +1,7 @@
 #include "Benchmark.h"
 #include <iostream>
+#include <deque>
+#include <list>
 
 int main(int argc, char* argv[]) {
     try {
@@ -9,10 +11,16 @@ int main(int argc, char* argv[]) {
             return 0;
         }
         if (argc >= 2 && std::string(argv[1]) == "bench") {
-            if (argc != 4 && argc != 5)
-                throw std::invalid_argument("Usage: student_grades bench <input> <output-directory> [avg|median]");
-            auto method = argc == 5 ? parseMethod(argv[4]) : GradeMethod::Average;
-            benchmark<std::vector<Person>>(argv[2], argv[3], method).printCsv("vector", std::cout);
+            if (argc != 5 && argc != 6)
+                throw std::invalid_argument("Usage: student_grades bench <vector|list|deque> <input> <output-directory> [avg|median]");
+            const std::string container = argv[2];
+            const auto method = argc == 6 ? parseMethod(argv[5]) : GradeMethod::Average;
+            Timings result;
+            if (container == "vector") result = benchmark<std::vector<Person>>(argv[3], argv[4], method);
+            else if (container == "list") result = benchmark<std::list<Person>>(argv[3], argv[4], method);
+            else if (container == "deque") result = benchmark<std::deque<Person>>(argv[3], argv[4], method);
+            else throw std::invalid_argument("Container must be vector, list or deque.");
+            result.printCsv(container, std::cout);
             return 0;
         }
         if (argc > 2) throw std::invalid_argument("Usage: student_grades [file]");

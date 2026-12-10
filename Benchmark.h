@@ -4,6 +4,7 @@
 #include "StudentIO.h"
 #include <algorithm>
 #include <chrono>
+#include <list>
 #include <string>
 
 struct Timings {
@@ -15,6 +16,10 @@ struct Timings {
 template<typename Container>
 void sortStudents(Container& students) {
     std::sort(students.begin(), students.end(), byName);
+}
+
+inline void sortStudents(std::list<Person>& students) {
+    students.sort(byName); // List has bidirectional iterators, not random access.
 }
 
 template<typename Container>
