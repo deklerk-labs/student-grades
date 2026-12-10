@@ -1,0 +1,6 @@
+Validation performed after timing:
+- All five input SHA-256 checksums match v0.2.
+- All 15 runs completed.
+- Failed + passed = input record count for every run.
+- For each size, failed and passed files from list and deque are byte-identical to vector (20 file comparisons).
+- Automated Person, file reading, boundary classification and all-container tests passed.
